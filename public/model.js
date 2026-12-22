@@ -63,7 +63,7 @@ export function decode(obj) {
     entries[k] = { ...entries[k], status: r.status, note: r.note }
   }
   if (!Object.keys(entries).length && !obj.schema) throw Error('Empty review')
-  return { entries, current: examples.has(obj.current) ? obj.current : '' }
+  return { entries, current: examples.has(obj.current) ? obj.current : '', stress: obj.stress }
 }
 export function encode(entries, current) {
   const review = {},

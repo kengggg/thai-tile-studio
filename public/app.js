@@ -1,3 +1,4 @@
+import { initStress } from './stress-view.js'
 import { font } from './font.js'
 import {
   keys,
@@ -32,7 +33,8 @@ function warn(msg) {
   $('notice').textContent = msg
   $('notice').hidden = !msg
 }
-const snapshot = () => encode(entries, current)
+const lab = initStress({ jump, persist, download, getEntries: () => entries })
+const snapshot = () => ({ ...encode(entries, current), stress: lab.state() })
 let canWrite = true
 function persist() {
   try {
@@ -47,6 +49,7 @@ function persist() {
 }
 function restore(data) {
   entries = data.entries
+  lab.restore(data.stress)
   current = data.current
   undoStack = []
   clip = null
@@ -184,6 +187,7 @@ function paintView() {
   drawPad()
   updateTile(current)
   examplesView()
+  lab.render()
   const s = status(current)
   $('state').textContent = labels[s]
   $('state').className = s
@@ -195,7 +199,7 @@ function paintView() {
 }
 function detail() {
   $('editor').hidden = $('context').hidden = !queue.length
-  if (!queue.length) return
+  if (!queue.length) return lab.render()
   const i = queue.indexOf(current)
   $('index').textContent = i + 1 + ' / ' + queue.length
   $('prev').disabled = i === 0
@@ -430,6 +434,7 @@ pad.onlostpointercapture =
 document.addEventListener('keydown', (e) => {
   if (
     $('guide').open ||
+    e.target.closest('#lab') ||
     !current ||
     stroke ||
     e.repeat ||

@@ -24,6 +24,7 @@
       </div>
       <nav aria-label="Project">
         <small id="saved" role="status"></small>
+        <button id="stress" aria-expanded="false" aria-controls="lab">Stress test</button>
         <button id="help">How to use</button>
         <input hidden type="file" id="file" accept=".json,application/json" />
         <button id="open">Open JSON</button><button id="save">Save JSON ↓</button>
@@ -32,6 +33,51 @@
     <div class="split summary"><strong id="progress"></strong><span id="counts"></span></div>
     <div class="track"><i id="done"></i><i id="flags"></i></div>
     <div hidden role="alert" id="notice"></div>
+    <section id="lab" aria-label="Font stress test" hidden>
+      <div class="lab-controls">
+        <div class="split">
+          <h2>Stress test</h2>
+          <small id="lab-count"></small>
+        </div>
+        <select id="lab-suite" aria-label="Test suite">
+          <option value="retro">Thai Pixel Retro · 3</option>
+          <option value="checks">Stress cases · 32</option>
+          <option value="sweep">Consonant sweep · 44</option>
+          <option value="pangrams">Pangrams · 2</option>
+        </select>
+        <div class="row">
+          <button id="lab-prev" aria-label="Previous test page">‹</button>
+          <select id="lab-page" aria-label="Test page"></select>
+          <button id="lab-next" aria-label="Next test page">›</button>
+        </div>
+        <p id="lab-hint" lang="th"></p>
+        <div class="row">
+          <button id="lab-pass" aria-pressed="false">✓ Pass</button>
+          <button id="lab-check" aria-pressed="false">! Recheck</button>
+          <button id="lab-find">Next flag</button>
+        </div>
+        <small id="lab-review"></small>
+      </div>
+      <div class="lab-screen">
+        <div class="split">
+          <small id="lab-width"></small>
+          <div class="row">
+            <label><input id="lab-grid" type="checkbox" /> Tile grid</label>
+            <label><input id="lab-sim" type="checkbox" checked /> Simulate gaps</label>
+          </div>
+        </div>
+        <canvas id="lab-zoom" width="576" height="256" aria-label="Enlarged 18 × 4 stress preview"></canvas>
+        <small id="lab-coverage"></small>
+        <small id="lab-info" role="status">Tap a form to edit or inspect it.</small>
+      </div>
+      <div class="lab-source">
+        <div class="split"><h2>Source</h2><button id="lab-copy">Copy text</button></div>
+        <pre id="lab-text" lang="th" tabindex="0"></pre>
+        <small>1× · 144 × 64 px</small>
+        <canvas id="lab-real" width="144" height="64" aria-label="Actual size stress preview"></canvas>
+        <button id="lab-bin">Export screen 2bpp ↓</button>
+      </div>
+    </section>
     <main>
       <section class="library">
         <div class="split">
@@ -161,7 +207,19 @@
         Change the status filter to revisit them. On a keyboard, use ← and → to browse, Enter to
         approve and F to flag.
       </p>
-      <h3>5 · Save a copy</h3>
+      <h3>5 · Stress test</h3>
+      <p>
+        Choose a four-line screen. Tap a white form to edit its actual pixels. Amber cells
+        simulate missing forms, with red pixels where simulated layers overlap. Turn off
+        Simulate gaps to see placeholders. These synthetic combinations test spacing, including
+        combinations that are not used in Thai words.
+      </p>
+      <p>
+        Pass and Recheck record a page decision separately from form approvals. Tap the same
+        button to clear it. Revisit marked pages after edits. Export screen saves 2,304 bytes
+        only when every cell is in the library. Save JSON includes page decisions.
+      </p>
+      <h3>6 · Save a copy</h3>
       <p>
         Changes stay in this browser. <b>Save JSON</b> includes all notes, decisions and pixel
         edits. On iPad, find the download in Files and move it to iCloud Drive if needed. On another

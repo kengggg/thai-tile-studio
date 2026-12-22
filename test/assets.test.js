@@ -30,7 +30,7 @@ describe('static assets', () => {
     assert.match(html, /385/)
     assert.doesNotMatch(html, /\b361\b/)
     assert.match(html, /Thai Pixel Retro/)
-    const jsFiles = ['app.js', 'model.js', 'samples.js', 'font.js']
+    const jsFiles = ['app.js', 'model.js', 'samples.js', 'font.js', 'checks.js', 'stress.js', 'stress-view.js']
     for (const name of jsFiles) {
       const src = read(name)
       assert.doesNotMatch(src, /['"]\/thai-tile-studio\//)
@@ -39,7 +39,7 @@ describe('static assets', () => {
   })
 
   test('public JS modules import each other with ./ relative specifiers', () => {
-    for (const name of ['app.js', 'model.js', 'samples.js', 'font.js']) {
+    for (const name of ['app.js', 'model.js', 'samples.js', 'font.js', 'checks.js', 'stress.js', 'stress-view.js']) {
       const src = read(name)
       for (const spec of src.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)) {
         assert.ok(spec[1].startsWith('./'), `${name} import ${spec[1]}`)
@@ -60,6 +60,9 @@ describe('static assets', () => {
     for (const file of [
       'index.html',
       'app.js',
+      'checks.js',
+      'stress.js',
+      'stress-view.js',
       'model.js',
       'font.js',
       'samples.js',

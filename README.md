@@ -18,6 +18,19 @@ Asset URLs are relative (`./…`), so the same `public/` files work under both `
 
 Adapted from **PS LCD 3310** by Pongsathorn Sraouthai. Licensed under the [SIL Open Font License 1.1](public/OFL.txt). This derivative does not use the reserved font name “PS LCD 3310”.
 
+## Stress test
+
+Choose **Stress test** in the project bar to open an 18-column, four-row screen above the editor. The enlarged canvas has an optional tile grid. The 1× canvas shows the 144×64 pixel screen.
+
+- **Thai Pixel Retro** contains three screens made entirely from the 385 built-in forms.
+- **Stress cases** contains 32 pages covering descenders, stacked marks, both sara am encodings, line boundaries and dialogue.
+- **Consonant sweep** covers 44 bases × 8 vowel choices × 4 tone marks (1,408 combinations). Some combinations exist only for testing.
+- **Pangrams** contains two short coverage checks.
+
+White pixels use the actual bitmap, including local edits. Tap a white cell to edit it. Amber marks a missing form. **Simulate gaps** approximates missing cells for inspection. Red marks shared pixels in the simulated layers. A precomposed bitmap has no layer history, so these highlights cannot diagnose collisions in the actual font. Turn simulation off to see empty boxes at the same positions.
+
+**Pass** and **Recheck** are manual page decisions. They travel with the review JSON and stay separate from glyph approvals. **Export screen** writes 2,304 bytes in tile-row order when every cell exists in the font. Synthetic cells never enter the library, review bitmaps or exports.
+
 ## Local development
 
 No build step. From the repo root:

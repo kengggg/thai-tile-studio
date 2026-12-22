@@ -621,3 +621,98 @@ body:has(dialog[open]) {
     width: 100%;
   }
 }
+
+/* Four-row test bench. Keep the form editor and review queue mounted underneath. */
+#stress[aria-expanded='true'],
+#lab-pass[aria-pressed='true'] {
+  color: var(--mint);
+  background: #183937;
+  border-color: #448876;
+}
+#lab-check[aria-pressed='true'] {
+  color: var(--amber);
+  background: #3b2a18;
+  border-color: var(--amber);
+}
+#lab {
+  display: grid;
+  grid-template-columns: minmax(286px, 1fr) minmax(340px, 2fr) minmax(230px, 1fr);
+  gap: 20px;
+  margin-bottom: 16px;
+}
+#lab > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#lab-page {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+}
+#lab .row,
+#lab .split {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#lab .row button {
+  padding: 6px 9px;
+}
+#lab label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--sub);
+  font-size: 13px;
+  cursor: pointer;
+}
+#lab input {
+  min-width: 16px;
+  min-height: 16px;
+  margin: 0;
+  accent-color: var(--mint);
+}
+#lab-hint {
+  flex: 1;
+  font-size: 14px;
+  color: var(--sub);
+}
+#lab canvas {
+  cursor: pointer;
+  margin: auto;
+  outline: 1px solid var(--border);
+  max-width: 100%;
+  height: auto;
+}
+#lab-zoom {
+  width: min(100%, 576px);
+}
+#lab-coverage {
+  color: var(--amber);
+}
+#lab-text {
+  white-space: pre;
+  overflow: auto;
+  margin: 0;
+  user-select: text;
+  font: 17px/1.65 system-ui, sans-serif;
+}
+#lab-bin {
+  align-self: stretch;
+}
+@media (max-width: 1000px) {
+  #lab { grid-template-columns: minmax(270px, 1fr) minmax(0, 1.5fr); gap: 14px; }
+  #lab .lab-source {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  #lab-text { grid-column: 1; grid-row: 2/4; }
+}
+@media (max-width: 650px) {
+  #lab { grid-template-columns: minmax(0, 1fr); }
+  #lab .lab-source { display: flex; }
+  #lab-hint { flex: auto; }
+}
