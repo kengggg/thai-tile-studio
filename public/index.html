@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0c1119" />
+    <title>Thai Tile Studio · Bitmap font editor</title>
+    <meta
+      name="description"
+      content="Draw and review 385 Thai and Latin bitmap forms on an 8 × 16 grid. Built-in font: Thai Pixel Retro. Preview words and save your work locally."
+    />
+    <link rel="icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="row brand">
+        <img width="40" height="40" alt="" src="./icon.svg" />
+        <div>
+          <h1>Thai Tile Studio</h1>
+          <small>Bitmap editor · 8 × 16 px · Thai Pixel Retro</small>
+        </div>
+      </div>
+      <nav aria-label="Project">
+        <small id="saved" role="status"></small>
+        <button id="help">How to use</button>
+        <input hidden type="file" id="file" accept=".json,application/json" />
+        <button id="open">Open JSON</button><button id="save">Save JSON ↓</button>
+      </nav>
+    </header>
+    <div class="split summary"><strong id="progress"></strong><span id="counts"></span></div>
+    <div class="track"><i id="done"></i><i id="flags"></i></div>
+    <div hidden role="alert" id="notice"></div>
+    <main>
+      <section class="library">
+        <div class="split">
+          <h2>Library</h2>
+          <small id="count"></small>
+        </div>
+        <div class="filters">
+          <input
+            type="search"
+            placeholder="Find ก, กิ, ที่…"
+            aria-label="Search forms"
+            autocomplete="off"
+            id="search"
+          />
+          <select id="status" aria-label="Review status">
+            <option value="open">Unreviewed</option>
+            <option value="all">All statuses</option>
+            <option value="revise">Needs work</option>
+            <option value="approved">Approved</option>
+            <option value="edited">Edited</option>
+          </select>
+          <select id="kind" aria-label="Character type">
+            <option value="all">All forms</option>
+            <option value="thai">Thai</option>
+            <option value="base">Thai · single</option>
+            <option value="marks">Thai · combined</option>
+            <option value="other">Other symbols</option>
+          </select>
+        </div>
+        <div id="list" lang="th"></div>
+        <div hidden id="empty">
+          <p id="emptyText"></p>
+          <button id="clear">Show all forms</button>
+        </div>
+        <div class="legend">
+          <span class="approved">✓ Approved</span><span class="revise">! Needs work</span
+          ><span class="edited">• Edited</span>
+        </div>
+      </section>
+      <section id="editor">
+        <div class="split">
+          <div class="row">
+            <h2 id="formName" lang="th"></h2>
+            <span id="state"></span>
+          </div>
+          <div class="row">
+            <button id="prev" aria-label="Previous form">←</button
+            ><button id="next" aria-label="Next form">→</button>
+          </div>
+        </div>
+        <div class="split meta"><small id="index"></small><small id="code"></small></div>
+        <canvas id="pad" width="256" height="512" aria-label="8 by 16 pixel editor"></canvas>
+        <small class="hint">Drag to draw or erase</small>
+        <div class="tools">
+          <button id="undo">Undo</button><button id="reset">Restore</button>
+          <button id="top">Copy top</button><button id="bottom">Copy bottom</button>
+          <button id="pasteTop">Paste top</button><button id="pasteBottom">Paste bottom</button>
+        </div>
+        <small id="share" role="status"></small>
+      </section>
+      <section id="context">
+        <div class="split">
+          <h2>Preview</h2>
+          <div class="row">
+            <button id="backEx" aria-label="Previous example">‹</button><small id="exIndex"></small
+            ><button id="nextEx" aria-label="Next example">›</button>
+          </div>
+        </div>
+        <div id="example">
+          <canvas id="zoom" width="144" height="16" aria-label="Enlarged word"></canvas
+          ><i id="focusLine"></i
+          ><canvas id="real" width="144" height="16" aria-label="Actual size"></canvas>
+        </div>
+        <div class="split">
+          <span id="sentence" lang="th"></span><small>Tap a letter to edit</small>
+        </div>
+        <div class="split group">
+          <h2>Related forms</h2>
+          <small id="related"></small>
+        </div>
+        <div id="variants" lang="th"></div>
+        <label for="note">Review notes</label>
+        <textarea rows="2" id="note" placeholder="e.g. Raise the tone mark by 1 px"></textarea>
+        <div class="actions">
+          <button id="flag">Needs work</button><button id="approve">Approve &amp; next →</button>
+        </div>
+        <div class="split secondary">
+          <button id="unmark">Clear status</button><button id="bin">Export 2bpp ↓</button>
+        </div>
+        <small class="shortcuts">← → Browse　 Enter Approve　 F Flag</small>
+      </section>
+    </main>
+    <footer class="split">
+      <span>Saved on this browser only. Use JSON to move between devices.</span
+      ><a href="./OFL.txt">Thai Pixel Retro · OFL 1.1</a>
+    </footer>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="split">
+        <h2 id="guideTitle">How to use</h2>
+        <form method="dialog"><button>Close</button></form>
+      </div>
+      <h3>1 · Start or resume</h3>
+      <p>
+        Start with 385 unreviewed forms, including combined Thai vowels and tone marks. To resume,
+        tap <b>Open JSON</b> and choose your review in Files. This replaces your browser copy. Save
+        a backup first.
+      </p>
+      <h3>2 · Check a word</h3>
+      <p>
+        Tap a form in the library. The preview shows the same pixels enlarged and at actual size.
+        Tap a letter or a related form to edit it. This may clear your filters. Search in Thai or
+        choose a character type to narrow the list.
+      </p>
+      <h3>3 · Edit the pixels</h3>
+      <p>
+        Use your finger, Pencil or mouse. Start on a blank pixel to draw, or on a filled one to
+        erase. The gold line divides two 8 × 8 tiles. Copy either half, select another form and
+        paste it. Only the selected form changes.
+      </p>
+      <p>
+        <b>Undo</b> reverses a stroke while you stay on the form. <b>Restore</b> returns to the
+        built-in bitmap. Editing an approved form reopens it.
+      </p>
+      <h3>4 · Review</h3>
+      <p>
+        Approve a form or add a note and mark it <b>Needs work</b>. Both leave the Unreviewed list.
+        Change the status filter to revisit them. On a keyboard, use ← and → to browse, Enter to
+        approve and F to flag.
+      </p>
+      <h3>5 · Save a copy</h3>
+      <p>
+        Changes stay in this browser. <b>Save JSON</b> includes all notes, decisions and pixel
+        edits. On iPad, find the download in Files and move it to iCloud Drive if needed. On another
+        device open that file to continue. Save before clearing browser data or leaving private
+        browsing.
+      </p>
+      <p>
+        <b>Export 2bpp</b> saves just the current form as two 8 × 8 tiles, top first (32 bytes). It
+        cannot restore a review.
+      </p>
+      <p>
+        Built-in font: Thai Pixel Retro, adapted from PS LCD 3310 by Pongsathorn Sraouthai.
+        The reserved font name “PS LCD 3310” is not used.
+        <a href="./OFL.txt">SIL Open Font License 1.1</a>
+      </p>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { describe, test } from 'node:test'
+
+const publicDir = new URL('../public/', import.meta.url)
+const read = (name) => readFileSync(new URL(name, publicDir), 'utf8')
+
+describe('static assets', () => {
+  test('index.html uses relative ./ asset paths', () => {
+    const html = read('index.html')
+    const refs = [...html.matchAll(/\b(?:href|src)="([^"]+)"/g)].map((m) => m[1])
+    assert.ok(refs.length >= 4)
+    for (const href of refs) {
+      if (href.startsWith('#') || href.startsWith('http')) continue
+      assert.ok(
+        href.startsWith('./'),
+        `expected relative ./ path, got ${href}`,
+      )
+      assert.doesNotMatch(href, /^https?:/)
+      assert.doesNotMatch(href, /^\//)
+    }
+    assert.match(html, /src="\.\/app\.js"/)
+    assert.match(html, /href="\.\/style\.css"/)
+    assert.match(html, /href="\.\/icon\.svg"/)
+    assert.match(html, /href="\.\/OFL\.txt"/)
+  })
+
+  test('HTML/JS do not hard-code 361 forms or a root-absolute lab path', () => {
+    const html = read('index.html')
+    assert.match(html, /385/)
+    assert.doesNotMatch(html, /\b361\b/)
+    assert.match(html, /Thai Pixel Retro/)
+    const jsFiles = ['app.js', 'model.js', 'samples.js', 'font.js']
+    for (const name of jsFiles) {
+      const src = read(name)
+      assert.doesNotMatch(src, /['"]\/thai-tile-studio\//)
+      assert.doesNotMatch(src, /\b361\b/)
+    }
+  })
+
+  test('public JS modules import each other with ./ relative specifiers', () => {
+    for (const name of ['app.js', 'model.js', 'samples.js', 'font.js']) {
+      const src = read(name)
+      for (const spec of src.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)) {
+        assert.ok(spec[1].startsWith('./'), `${name} import ${spec[1]}`)
+      }
+    }
+  })
+
+  test('OFL notice names Thai Pixel Retro and respects PS LCD 3310', () => {
+    const ofl = read('OFL.txt')
+    assert.match(ofl, /Thai Pixel Retro/)
+    assert.match(ofl, /Pongsathorn Sraouthai/)
+    assert.match(ofl, /SIL Open Font License/)
+    assert.match(ofl, /Reserved Font Name/)
+  })
+
+  test('required public files are present', () => {
+    const names = new Set(readdirSync(publicDir))
+    for (const file of [
+      'index.html',
+      'app.js',
+      'model.js',
+      'font.js',
+      'samples.js',
+      'style.css',
+      'icon.svg',
+      'cover.svg',
+      'OFL.txt',
+    ]) {
+      assert.ok(names.has(file), `missing public/${file}`)
+    }
+  })
+})
