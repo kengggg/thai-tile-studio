@@ -102,7 +102,7 @@ describe('2bpp encoding', () => {
 
 describe('preview coverage', () => {
   test('every form has at least one preview example', () => {
-    assert.equal(examples.size, 449)
+    assert.equal(examples.size, 740)
     for (const k of keys) {
       const list = examples.get(k)
       assert.ok(list && list.length, `no preview for ${JSON.stringify(k)}`)

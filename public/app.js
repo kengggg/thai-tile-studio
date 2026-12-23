@@ -3,6 +3,8 @@ import { draftKeys } from './drafts.js'
 import { font } from './font.js'
 import {
   keys,
+  reviewSets,
+  isReviewSet,
   isThai,
   split,
   examples,
@@ -17,7 +19,7 @@ import {
 
 const $ = (id) => document.getElementById(id)
 const visibleName = (k) => (k === ' ' ? 'Space' : k)
-let first64 = false,
+let reviewSet = 'all',
   current = '',
   entries = {},
   queue = [],
@@ -29,7 +31,8 @@ let contextCells = [],
   undoStack = []
 const pad = $('pad'),
   buttons = new Map()
-const collection = () => (first64 ? draftKeys : keys)
+const collection = () => reviewSets[reviewSet]
+const setButtons = document.querySelectorAll('#sets button')
 const entry = (k) => entries[k] || {}
 const pixels = (k) => bitmap(entries, k)
 const status = (k) => entry(k).status || 'open'
@@ -38,7 +41,7 @@ function warn(msg) {
   $('notice').hidden = !msg
 }
 const lab = initStress({ jump, persist, download, getEntries: () => entries })
-const snapshot = () => ({ ...encode(entries, current, first64), stress: lab.state() })
+const snapshot = () => ({ ...encode(entries, current, reviewSet), stress: lab.state() })
 let canWrite = true
 function persist() {
   try {
@@ -53,7 +56,7 @@ function persist() {
 }
 function restore(data) {
   entries = data.entries
-  first64 = data.first64
+  reviewSet = data.reviewSet
   lab.restore(data.stress)
   current = data.current
   undoStack = []
@@ -96,14 +99,16 @@ $('file').onchange = async (e) => {
       return
     canWrite = true
     restore(next)
-    showSet(first64, current)
+    showSet(reviewSet, current)
     warn('')
   } catch {
     warn('Cannot open that file. Choose a Thai Tile Studio review JSON. Your work is unchanged.')
   }
 }
-$('batch-bin').onclick = () =>
-  download('thai-pixel-retro-first64.2bpp', batchBytes(entries), 'application/octet-stream')
+$('batch-bin').onclick = () => {
+  const name = reviewSet === 'first64' ? 'first64' : reviewSet + '-' + collection().length
+  download('thai-pixel-retro-' + name + '.2bpp', batchBytes(entries, reviewSet), 'application/octet-stream')
+}
 $('bin').onclick = () =>
   download(
     'glyph-' + [...current].map((k) => k.codePointAt(0).toString(16)).join('-') + '.2bpp',
@@ -194,7 +199,7 @@ function compareDraft() {
   const i = draftKeys.indexOf(current)
   $('compare').hidden = i < 0
   if (i < 0) return
-  $('draft-position').textContent = 'New · ' + (i + 1) + ' / ' + draftKeys.length
+  $('draft-position').textContent = 'Gap · ' + (i + 1) + ' / ' + draftKeys.length
   for (const [id, rows] of [
     ['base-form', font[current[0]]],
     ['draft-form', font[current]],
@@ -251,15 +256,15 @@ function detail() {
   paintView()
 }
 function progress() {
-  $('first64').setAttribute('aria-pressed', String(first64))
-  $('all-forms').setAttribute('aria-pressed', String(!first64))
-  $('batch-bin').hidden = !first64
-  $('kind').hidden = first64
+  for (const btn of setButtons) btn.setAttribute('aria-pressed', String(btn.dataset.set === reviewSet))
+  $('batch-bin').hidden = reviewSet === 'all'
+  $('kind').hidden = reviewSet !== 'all'
   const scope = collection()
   const done = scope.filter((k) => status(k) === 'approved').length,
     flags = scope.filter((k) => status(k) === 'revise').length
   const total = scope.length,
     left = total - done - flags
+  $('batch-bin').textContent = 'Export ' + total + ' · 2bpp ↓'
   $('progress').textContent = done + flags + ' / ' + total + ' reviewed'
   $('counts').textContent = done + ' approved · ' + flags + ' need work · ' + left + ' left'
   $('done').style.width = (done * 100) / total + '%'
@@ -295,7 +300,7 @@ function choose(k) {
 }
 function jump(k) {
   if (!examples.has(k) || stroke) return
-  if (first64 && !draftKeys.includes(k)) return showSet(false, k, 'all')
+  if (!collection().includes(k)) return showSet(draftKeys.includes(k) ? 'gaps' : 'all', k, 'all')
   if (buttons.has(k)) choose(k)
   else {
     current = k
@@ -324,7 +329,7 @@ function refresh(prefer = current) {
   current = queue.includes(prefer) ? prefer : queue[0] || ''
   if (current !== old) undoStack = []
   contextIndex = 0
-  $('count').textContent = queue.length + ' forms'
+  $('count').textContent = queue.length + (queue.length === 1 ? ' form' : ' forms')
   buttons.clear()
   $('list').replaceChildren(...queue.map(makeTile))
   $('list').scrollTop = scroll
@@ -335,25 +340,33 @@ function refresh(prefer = current) {
   align()
   persist()
 }
-function showSet(batch, prefer, filter = batch ? 'all' : 'open') {
+function showSet(name, prefer, filter = 'all') {
   if (stroke) return
-  first64 = batch
-  if (batch && !draftKeys.includes(prefer)) {
+  reviewSet = name
+  const scope = collection()
+  if (!scope.includes(prefer)) {
     prefer =
-      draftKeys.find((k) => status(k) === 'open') ||
-      draftKeys.find((k) => status(k) === 'revise') ||
-      draftKeys[0]
+      scope.find((k) => status(k) === 'open') ||
+      scope.find((k) => status(k) === 'revise') ||
+      scope[0]
   }
   clearFilters(filter, prefer)
   const url = new URL(window.location.href)
   if (url.protocol === 'https:' || url.protocol === 'http:') {
-    if (batch) url.searchParams.set('review', 'first64')
+    // Consume report links once so refreshing resumes at the last edit.
+    url.searchParams.delete('glyph')
+    if (name !== 'all') url.searchParams.set('review', name)
     else url.searchParams.delete('review')
     if (url.href !== window.location.href) window.history.replaceState(null, '', url)
   }
 }
-$('first64').onclick = () => showSet(true, first64 ? current : '')
-$('all-forms').onclick = () => showSet(false, current, 'all')
+for (const btn of setButtons) {
+  btn.onclick = () => {
+    const name = btn.dataset.set
+    showSet(name, name === reviewSet || name === 'all' ? current : '')
+    buttons.get(current)?.focus({ preventScroll: true })
+  }
+}
 
 function clearFilters(filter = 'all', prefer = current) {
   $('search').value = ''
@@ -384,9 +397,16 @@ function mark(value) {
   let next = current
   if (value !== 'open') {
     const pending = remaining.find((k) => status(k) === 'open')
-    next = first64 && $('status').value === 'all' ? pending || current : queue[i + 1] || pending || current
+    next = reviewSet !== 'all' && $('status').value === 'all'
+      ? pending || current
+      : queue[i + 1] || pending || current
   }
-  refresh(matches(next) ? next : remaining.find(matches))
+  // Keep the tile grid in place when marking does not remove a filtered item.
+  if (matches(current)) {
+    choose(next)
+    progress()
+  } else refresh(matches(next) ? next : remaining.find(matches))
+  buttons.get(current)?.focus({ preventScroll: true })
 }
 $('approve').onclick = () => mark('approved')
 $('flag').onclick = () => mark('revise')
@@ -513,5 +533,9 @@ document.addEventListener('keydown', (e) => {
     mark('revise')
   }
 })
-const directReview = new URLSearchParams(window.location.search).get('review') === 'first64'
-showSet(directReview || first64, directReview && !first64 ? '' : current)
+const params = new URLSearchParams(window.location.search)
+const requested = params.get('review')
+const target = isReviewSet(requested) ? requested : reviewSet
+const glyphParam = params.get('glyph')
+const resume = reviewSets[target].includes(glyphParam) ? glyphParam : target === reviewSet ? current : ''
+showSet(target, resume, target === 'all' && !resume ? 'open' : 'all')

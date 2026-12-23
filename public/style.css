@@ -733,6 +733,12 @@ body:has(dialog[open]) {
 /* Frequency-ranked review batch. */
 #sets {
   gap: 4px;
+  flex-wrap: wrap;
+}
+#progress,
+#counts {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 #sets button[aria-pressed='true'] {
   color: var(--mint);
@@ -780,6 +786,12 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 650px) {
+  #sets {
+    width: 100%;
+  }
+  #sets button {
+    flex: 1 0 auto;
+  }
   #counts {
     margin-left: 0;
   }
@@ -787,5 +799,11 @@ body:has(dialog[open]) {
   #sets button {
     padding: 6px 8px;
     font-size: 13px;
+  }
+}
+@media (max-width: 415px) {
+  #sets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 }

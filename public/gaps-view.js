@@ -35,8 +35,7 @@ function showPlan() {
 }
 
 function rowLabel(row) {
-  if (row.draftOrder) return 'ชุดใหม่ ' + row.draftOrder
-  return row.rank ?? (row.inFont ? 'มีแล้ว' : '–')
+  return row.draftOrder ?? (row.inFont ? 'ชุดเดิม' : '–')
 }
 
 function makeRow(row) {
@@ -55,7 +54,15 @@ function makeRow(row) {
     td.textContent = value
     tr.append(td)
   }
-  tr.children[1].className = row.inFont ? 'present' : row.rank ? '' : 'unseen'
+  const cell = tr.children[1]
+  cell.className = row.inFont ? 'present' : row.rank ? '' : 'unseen'
+  if (row.draftOrder) {
+    const link = document.createElement('a')
+    link.href = './?review=gaps&glyph=' + encodeURIComponent(row.glyph)
+    link.textContent = row.glyph
+    link.title = 'รีวิว ' + row.glyph + ' ใน Studio'
+    cell.replaceChildren(link)
+  }
   tr.children[4].className = 'number'
   tr.children[5].className = 'mono'
   return tr
@@ -80,7 +87,7 @@ function choose(scope) {
   refresh()
 }
 for (const button of plans) button.onclick = () => choose(button.dataset.scope)
-$('reset-filters').onclick = () => choose('missing')
+$('reset-filters').onclick = () => choose('gaps')
 $('filter').onsubmit = (event) => event.preventDefault()
 for (const id of filters) $(id).oninput = refresh
 
@@ -130,7 +137,7 @@ $('txt').onclick = () => {
   for (let i = 0; i < visible.length; i += 16) {
     lines.push(visible.slice(i, i + 16).map((row) => row.glyph).join(' '))
   }
-  lines.push('', 'ลำดับวาด\tรูป\tตัวอย่างคำ\tUnicode')
+  lines.push('', 'ลำดับรีวิว\tรูป\tตัวอย่างคำ\tUnicode')
   for (const row of visible) {
     lines.push([rowLabel(row), row.glyph, row.examples.join(' · '), codes(row.glyph)].join('\t'))
   }
@@ -143,14 +150,15 @@ $('json').onclick = () => {
     codepoints: codes(row.glyph),
     in_font: row.inFont,
     priority: row.rank,
-    first64_order: row.draftOrder,
+    review_order: row.draftOrder,
+    first64_order: row.draftOrder <= 64 ? row.draftOrder : null,
     orst: row.orst > 0,
     libthai: row.libthai > 0,
     examples: row.examples,
     tnc_count: row.tnc,
     ttc_count: row.ttc,
   }))
-  const data = { font: 'Thai Pixel Retro', version: '0b10c95+first64', count: items.length, items }
+  const data = { font: 'Thai Pixel Retro', version: '0b10c95+gaps355', count: items.length, items }
   save('json', 'application/json', JSON.stringify(data, null, 2))
 }
 

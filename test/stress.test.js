@@ -20,7 +20,7 @@ test('all 81 screens are four 18-cell rows or shorter, with valid bitmaps', () =
       }
     }
   }
-  assert.equal(Object.keys(font).length, 449)
+  assert.equal(Object.keys(font).length, 740)
 })
 
 test('the sweep exercises each of 44 bases, eight vowel choices and four tones once', () => {
@@ -28,7 +28,7 @@ test('the sweep exercises each of 44 bases, eight vowel choices and four tones o
   const keys = new Set(cells.map((c) => c.key))
   assert.equal(cells.length, 1408)
   assert.equal(keys.size, 1408)
-  assert.equal(cells.filter((c) => c.actual).length, 186)
+  assert.equal(cells.filter((c) => c.actual).length, 477)
   for (const c of 'กขฃคฅฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ')
     for (const v of ['', ...'ัิีึืุู']) for (const t of '่้๊๋') assert.ok(keys.has(c + v + t))
 })

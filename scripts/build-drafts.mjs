@@ -1,29 +1,29 @@
-// Rebuild the fixed first review batch from M1, never from edits or stress-test overlays.
+// Rebuild all dictionary-attested gaps from M1, never from edits or stress-test overlays.
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { font as base } from '../public/base-font.js'
-import { draftSamples } from '../public/draft-samples.js'
 import { gapData } from '../public/gap-data.js'
 
-const first = Object.keys(gapData)
+const keys = Object.keys(gapData)
   .filter((k) => !base[k] && (gapData[k][0] || gapData[k][1]))
   .sort((a, b) => gapData[b][2] - gapData[a][2] || gapData[b][3] - gapData[a][3])
-  .slice(0, 64)
-assert.deepEqual(Object.keys(draftSamples), first)
 
 // The two M1 sets are optically aligned to bases with different right edges.
 // Each donor is a real glyph. Remove its consonant before copying mark rows.
 const left = { 'ั': 'กั', 'ิ': 'กิ', 'ี': 'กี', 'ึ': 'รึ', 'ื': 'รื', 'ุ': 'กุ', 'ู': 'รู' }
 const right = { 'ั': 'นั', 'ิ': 'นิ', 'ี': 'นี', 'ึ': 'นึ', 'ื': 'นื', 'ุ': 'นุ', 'ู': 'นู' }
-const stem = 'ชซปฟส'
-const stacked = { '่': 'กี่', '้': 'นี้' }
+const raised = 'ชซปฝฟ'
+const stacked = { '่': 'กี่', '้': 'นี้', '๊': 'กิ๊', '๋': 'ดี๋' }
 const solo = { '่': 'น่', '้': 'น้', '๊': 'จ๊' }
+const soloLeft = { '่': 'ก่', '้': 'ก้', '๊': 'ก๊' }
 
-function compose(key) {
+function compose(key, firstBatch) {
   const b = key[0], tone = key.at(-1), vowel = key.slice(1, -1)
   const upper = !!vowel && 'ัิีึื'.includes(vowel)
-  const tall = stem.includes(b)
-  const offset = 'กขยรลสอ'.includes(b) || (upper && (tall || b === 'ง'))
+  // ส and ฮ need the same vowel clearance as tall stems, but their
+  // stand-alone tones sit a row lower, as in M1 ส่ and ฮ่.
+  const tall = raised.includes(b) || 'สฮ'.includes(b)
+  const offset = 'กขธยรลสอฮ'.includes(b) || (upper && (tall || b === 'ง'))
   const rows = base[b].slice()
   const sources = [b]
   function add(from, start, size, y = start, shift = 0) {
@@ -42,17 +42,30 @@ function compose(key) {
   }
 
   if (vowel) {
-    const donor = (offset ? left : right)[vowel]
+    // In ั้ the right vowel would touch the tone. Use the left-aligned pairing
+    // from ขั้ instead of pushing the tone into the next cell's gutter.
+    const alignLeft = offset || (!firstBatch && vowel === 'ั' && tone === '้')
+    const donor = tall && vowel === 'ิ' ? 'สิ' : (alignLeft ? left : right)[vowel]
     if (upper) add(donor, 3, 3)
     else add(donor, 14, 2)
   }
-  if (upper) add(stacked[tone], 0, 3)
-  else if (tone === '๋') add('ดี๋', 0, 3, tall ? 2 : 3, tall ? 2 : 1)
-  else if (key === 'ป๊') add('ก๊', 3, 3, 2)
+  if (upper) {
+    // Keep the first 64 shipped drawings exact. In later drafts move the tone
+    // left just far enough to keep it from joining the vowel's top stroke.
+    const donor = stacked[tone]
+    let shift = 0
+    if (!firstBatch) {
+      while ((base[donor][2] << shift) & rows[3]) shift++
+    }
+    add(donor, 0, 3, 0, shift)
+  } else if (tone === '๋') add('ดี๋', 0, 3, tall ? 2 : 3, tall ? 2 : 1)
+  else if (raised.includes(b) && tone === '๊') add('ก๊', 3, 3, 2)
   else {
-    const donor = base[b + tone] ? b + tone : solo[tone]
-    add(donor, tall ? 2 : 3, 3)
+    const fallback = raised.includes(b) ? 'ป' + tone : (offset ? soloLeft : solo)[tone]
+    const donor = base[b + tone] ? b + tone : fallback
+    add(donor, raised.includes(b) ? 2 : 3, 3)
   }
+  if (tall) assert.equal(rows[5] & 4, 0, key + ' no space above hook')
   return { rows, sources }
 }
 
@@ -62,8 +75,8 @@ const lines = [
   '// The comment lists the base and the M1 forms supplying the vowel and/or tone.',
   'export const drafts = {',
 ]
-for (const k of first) {
-  const { rows, sources } = compose(k)
+for (const [i, k] of keys.entries()) {
+  const { rows, sources } = compose(k, i < 64)
   assert(!seen.has(rows.join()), 'duplicate bitmap ' + k)
   seen.add(rows.join())
   lines.push("  '" + k + "': [" + rows.join(', ') + '], // ' + sources.join(' + '))

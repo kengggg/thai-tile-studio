@@ -7,19 +7,21 @@
     <title>Thai Tile Studio · Bitmap font editor</title>
     <meta
       name="description"
-      content="Draw and review 449 Thai and Latin bitmap forms on an 8 × 16 grid. Built-in font: Thai Pixel Retro. Preview words and save your work locally."
+      content="Draw and review 740 Thai and Latin bitmap forms on an 8 × 16 grid. Preview Thai Pixel Retro in context and save your work locally."
     />
     <link rel="icon" href="./icon.svg" />
-    <link rel="stylesheet" href="./style.css?v=449" />
+    <link rel="stylesheet" href="./style.css?v=740" />
     <script type="importmap">
       {
         "imports": {
-          "./font.js": "./font.js?v=449",
-          "./model.js": "./model.js?v=449"
+          "./font.js": "./font.js?v=740",
+          "./drafts.js": "./drafts.js?v=740",
+          "./draft-samples.js": "./draft-samples.js?v=740",
+          "./model.js": "./model.js?v=740"
         }
       }
     </script>
-    <script type="module" src="./app.js?v=449"></script>
+    <script type="module" src="./app.js?v=740"></script>
   </head>
   <body>
     <header>
@@ -33,7 +35,7 @@
       <nav aria-label="Project">
         <small id="saved" role="status"></small>
         <button id="stress" aria-expanded="false" aria-controls="lab">Stress test</button>
-        <a class="nav-link" href="./gaps.html">Font gaps</a>
+        <a class="nav-link" href="./gaps.html">Gap report</a>
         <button id="help">How to use</button>
         <input hidden type="file" id="file" accept=".json,application/json" />
         <button id="open">Open JSON</button><button id="save">Save JSON ↓</button>
@@ -41,12 +43,14 @@
     </header>
     <div class="split summary">
       <div class="row" role="group" aria-label="Review set" id="sets">
-        <button id="all-forms" aria-pressed="true">All 449</button>
-        <button id="first64" aria-pressed="false">Review 64</button>
+        <button id="all-forms" data-set="all" aria-pressed="true">All 740</button>
+        <button id="first64" data-set="first64" aria-pressed="false" title="Original batch · ranks 1–64">Review 64</button>
+        <button id="gaps" data-set="gaps" aria-pressed="false" title="All 355 drafts in frequency order, including the first 64">Font gaps 355</button>
+        <button id="remaining" data-set="remaining" aria-pressed="false" title="Only the additional forms · ranks 65–355">New 291</button>
       </div>
       <strong id="progress"></strong>
       <span id="counts"></span>
-      <button id="batch-bin" hidden title="All 64 forms with current edits in frequency order, including unreviewed forms">Export 64 · 2bpp ↓</button>
+      <button id="batch-bin" hidden title="Entire queue with current edits, including filtered and unreviewed forms">Export 2bpp ↓</button>
     </div>
     <div class="track"><i id="done"></i><i id="flags"></i></div>
     <div hidden role="alert" id="notice"></div>
@@ -205,9 +209,10 @@
       </div>
       <h3>1 · Start or resume</h3>
       <p>
-        Choose <b>Review 64</b> for the new bitmaps in frequency order, or <b>All 449</b>
-        for the whole library. New forms start unreviewed. The three previews show the
-        base consonant, the assembled original and your current edit.
+        Choose <b>Font gaps 355</b> to review all the assembled forms in frequency order.
+        <b>Review 64</b> opens the original batch and <b>New 291</b> opens ranks 65–355.
+        <b>All 740</b> includes the original 385 forms. Edits, notes and decisions follow
+        each form across queues. New forms start unreviewed.
       </p>
       <p>
         To resume, tap <b>Open JSON</b> and choose your review in Files. This replaces your browser copy. Save
@@ -216,6 +221,7 @@
       <h3>2 · Check a word</h3>
       <p>
         Tap a form in the library. The preview shows the same pixels enlarged and at actual size.
+        For each gap, compare the base consonant, assembled original and current edit.
         Tap a letter or a related form to edit it. This may clear your filters. Search in Thai or
         choose a character type to narrow the list.
       </p>
@@ -247,11 +253,11 @@
         button to clear it. Revisit marked pages after edits. Export screen saves 2,304 bytes
         only when every cell is in the library. Save JSON includes page decisions.
       </p>
-      <h3>6 · Font gaps</h3>
+      <h3>6 · Gap report</h3>
       <p>
-        Open <a href="./gaps.html">Font gaps</a> to see the missing combinations found in Thai
-        words. Filter the list, check a translation, or export the first 32 or 64 forms.
-        The list describes the built-in font. Its JSON is a drawing list, separate from review files.
+        Open the <a href="./gaps.html">Gap report</a> to check a translation, filter by
+        consonant or tone, or open a draft directly in the editor. The report describes
+        the built-in font. Its JSON contains the filtered list only.
       </p>
       <h3>7 · Save a copy</h3>
       <p>
@@ -262,8 +268,9 @@
       </p>
       <p>
         <b>Export 2bpp</b> saves just the current form as two 8 × 8 tiles, top first (32 bytes).
-        <b>Export 64</b> saves all 64 new forms in their original order with current edits,
-        including unreviewed forms (2,048 bytes). Neither export can restore a review.
+        The export above the progress bar saves the entire selected queue in frequency order
+        with current edits, including filtered and unreviewed forms. Use Save JSON to back up
+        your review.
       </p>
       <p>
         Built-in font: Thai Pixel Retro, adapted from PS LCD 3310 by Pongsathorn Sraouthai.

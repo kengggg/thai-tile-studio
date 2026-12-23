@@ -7,6 +7,14 @@ export const isThai = (k) => /[ก-๛]/u.test(k[0])
 export const keys = Object.keys(font).sort(
   (a, b) => Number(!isThai(a)) - Number(!isThai(b)) || (a < b ? -1 : a > b ? 1 : 0),
 )
+// Queues share one review record per glyph. Keep the original export order.
+export const reviewSets = {
+  all: keys,
+  first64: draftKeys.slice(0, 64),
+  gaps: draftKeys,
+  remaining: draftKeys.slice(64),
+}
+export const isReviewSet = (name) => typeof name === 'string' && Object.hasOwn(reviewSets, name)
 export const split = (s) => s.replace(/([่้๊๋]?)ำ/gu, 'ํ$1า').match(/[^ัิ-ฺ็-๎][ัิ-ฺ็-๎]*/gu) || []
 export const examples = new Map(keys.map((k) => [k, []]))
 // Keep each new form's three previews first, even when another example contains it.
@@ -75,10 +83,10 @@ export function decode(obj) {
     entries,
     current: examples.has(obj.current) ? obj.current : '',
     stress: obj.stress,
-    first64: obj.reviewSet === 'first64',
+    reviewSet: isReviewSet(obj.reviewSet) ? obj.reviewSet : 'all',
   }
 }
-export function encode(entries, current, first64 = false) {
+export function encode(entries, current, reviewSet = 'all') {
   const review = {},
     E = {}
   for (const [k, r] of Object.entries(entries)) {
@@ -87,7 +95,7 @@ export function encode(entries, current, first64 = false) {
   }
   return {
     schema: storageKey,
-    ...(first64 ? { reviewSet: 'first64' } : {}),
+    ...(reviewSet === 'all' ? {} : { reviewSet }),
     mode: 'E',
     spacing: 'fixed',
     styleE: 'lcd',
@@ -101,8 +109,9 @@ export const tileBytes = (rows) => Uint8Array.from(rows.flatMap((b) => [b, b]))
 
 // Fixed frequency order, regardless of the visible review filter. Each form is
 // its upper tile followed by its lower tile. Keep local edits isolated per key.
-export function batchBytes(entries) {
-  const out = new Uint8Array(draftKeys.length * 32)
-  draftKeys.forEach((k, i) => out.set(tileBytes(bitmap(entries, k)), i * 32))
+export function batchBytes(entries, reviewSet = 'first64') {
+  const forms = reviewSets[reviewSet]
+  const out = new Uint8Array(forms.length * 32)
+  forms.forEach((k, i) => out.set(tileBytes(bitmap(entries, k)), i * 32))
   return out
 }

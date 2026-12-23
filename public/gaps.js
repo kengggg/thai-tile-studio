@@ -4,7 +4,7 @@ import { font } from './font.js'
 import { split } from './model.js'
 import { suites } from './stress.js'
 
-// The original batch keeps its published order even when the remaining queue changes.
+// This is the editor's review order, independent of local approval or edits.
 const batchOrder = new Map(draftKeys.map((glyph, i) => [glyph, i + 1]))
 
 // The sweep fixes both the order and the universe of forms. Only the evidence
@@ -26,19 +26,21 @@ const ranked = used.filter((row) => !row.inFont).sort(frequency)
 ranked.forEach((row, i) => (row.rank = i + 1))
 const total = used.reduce((sum, row) => sum + row.tnc, 0)
 
+// Estimate a smaller tileset built from M1 and the first n drafts.
 export function coverage(n) {
-  const covered = used.filter((row) => row.inFont || row.rank <= n)
+  const covered = used.filter((row) => row.inFont && (!row.draftOrder || row.draftOrder <= n))
   return (100 * covered.reduce((sum, row) => sum + row.tnc, 0)) / total
 }
 
 const scopes = {
-  first64drafts: (r) => r.inFont && r.draftOrder !== null,
+  gaps: (r) => r.draftOrder !== null,
+  remaining: (r) => r.draftOrder > 64,
   missing: (r) => !!r.rank,
-  first32: (r) => r.rank && r.rank <= 32,
-  first64: (r) => r.rank && r.rank <= 64,
-  first128: (r) => r.rank && r.rank <= 128,
-  orst: (r) => r.rank && r.orst,
-  supp: (r) => r.rank && !r.orst,
+  first32: (r) => r.draftOrder && r.draftOrder <= 32,
+  first64: (r) => r.draftOrder && r.draftOrder <= 64,
+  first128: (r) => r.draftOrder && r.draftOrder <= 128,
+  orst: (r) => r.draftOrder && r.orst,
+  supp: (r) => r.draftOrder && !r.orst,
   have: (r) => r.inFont && attested(r),
   unseen: (r) => !attested(r),
   all: () => true,
@@ -47,7 +49,7 @@ const scopes = {
 export const codes = (key) =>
   [...key].map((c) => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')).join(' ')
 
-export function selectRows({ scope = 'missing', base = '', tone = '', query = '', sort = 'rank' } = {}) {
+export function selectRows({ scope = 'gaps', base = '', tone = '', query = '', sort = 'rank' } = {}) {
   const term = query.trim()
   const selected = rows.filter(
     (r) =>
@@ -61,7 +63,7 @@ export function selectRows({ scope = 'missing', base = '', tone = '', query = ''
   )
   if (sort === 'freq') selected.sort(frequency)
   if (sort === 'rank') {
-    const field = scope === 'first64drafts' ? 'draftOrder' : 'rank'
+    const field = scope === 'missing' ? 'rank' : 'draftOrder'
     selected.sort((a, b) => (a[field] ?? Infinity) - (b[field] ?? Infinity))
   }
   return selected

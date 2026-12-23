@@ -29,11 +29,21 @@ describe('static assets', () => {
     assert.match(read('index.html'), /href="\.\/gaps\.html"/)
     const report = read('gaps.html')
     assert.match(report, /href="\.\/"/)
-    assert.match(report, /href="\.\/\?review=first64"/)
+    for (const name of ['first64', 'gaps', 'remaining']) {
+      assert.ok(report.includes('href="./?review=' + name + '"'))
+      assert.ok(read('index.html').includes('data-set="' + name + '"'))
+    }
+    for (const page of ['index.html', 'gaps.html']) {
+      const imports = JSON.parse(read(page).match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports
+      for (const file of ['font', 'model', 'drafts', 'draft-samples']) {
+        const path = './' + file + '.js'
+        assert.equal(imports[path], path + '?v=740')
+      }
+    }
     assert.match(report, /src="\.\/gaps-view\.js(?:\?v=\d+)?"/)
     for (const [, ref] of report.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
-      if (ref === './' || ref === './?review=first64' || ref.startsWith('https://')) continue
-      assert.ok(ref.startsWith('./') && read(ref).length > 0, ref)
+      if (ref === './' || /^\.\/\?review=(first64|gaps|remaining)$/.test(ref) || ref.startsWith('https://')) continue
+      assert.ok(ref.startsWith('./') && read(ref.split('?')[0]).length > 0, ref)
     }
     for (const file of ['gaps.js', 'gaps-view.js', 'gap-data.js']) {
       for (const [, spec] of read(file).matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)) {
@@ -44,7 +54,7 @@ describe('static assets', () => {
 
   test('HTML/JS do not hard-code 361 forms or a root-absolute lab path', () => {
     const html = read('index.html')
-    assert.match(html, /449/)
+    assert.match(html, /740/)
     assert.doesNotMatch(html, /\b361\b/)
     assert.match(html, /Thai Pixel Retro/)
     const jsFiles = ['app.js', 'model.js', 'samples.js', 'font.js', 'checks.js', 'stress.js', 'stress-view.js']

@@ -14,12 +14,12 @@ const validRows = (rows) =>
   rows.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)
 
 describe('font.js integrity', () => {
-  test('has 449 unique forms', () => {
+  test('has 740 unique forms', () => {
     const names = Object.keys(font)
-    assert.equal(names.length, 449)
-    assert.equal(new Set(names).size, 449)
-    assert.equal(keys.length, 449)
-    assert.equal(new Set(keys).size, 449)
+    assert.equal(names.length, 740)
+    assert.equal(new Set(names).size, 740)
+    assert.equal(keys.length, 740)
+    assert.equal(new Set(keys).size, 740)
   })
 
   test('each form is exactly 16 bytes 0..255', () => {
@@ -59,7 +59,7 @@ describe('font.js integrity', () => {
     const other = keys.filter((k) => !isThai(k))
     const base = thai.filter((k) => k.length === 1)
     const marks = thai.filter((k) => k.length > 1)
-    assert.equal(thai.length + other.length, 449)
+    assert.equal(thai.length + other.length, 740)
     assert.equal(base.length + marks.length, thai.length)
     for (const k of Object.keys(bonus.glyphs)) {
       if (k === '6') assert.equal(isThai(k), false, 'ASCII 6 is Other')

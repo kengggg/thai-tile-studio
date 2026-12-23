@@ -10,6 +10,15 @@ header h1 span {
   color: var(--sub);
   font-weight: 400;
 }
+.nav-link.primary {
+  color: #092c26;
+  border-color: var(--mint);
+  background: var(--mint);
+  font-weight: 700;
+}
+.nav-link.primary:hover {
+  background: #9df1d6;
+}
 h2 {
   font-size: 18px;
 }
@@ -30,7 +39,7 @@ details {
   font-size: 24px;
 }
 .overview strong {
-  color: var(--amber);
+  color: var(--mint);
   font-size: 32px;
 }
 .overview p,
@@ -154,6 +163,20 @@ td:nth-child(4) {
 td.present {
   color: var(--mint);
 }
+td.present a {
+  display: inline-block;
+  min-width: 44px;
+  text-align: center;
+  margin-inline: -8px;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+  border-radius: 6px;
+}
+td.present a:hover,
+td.present a:focus-visible {
+  background: #183937;
+  color: var(--fg);
+}
 td.unseen {
   color: var(--sub);
 }
@@ -186,6 +209,14 @@ summary {
   }
 }
 @media (max-width: 740px) {
+  nav {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #plans {
+    flex-wrap: wrap;
+  }
   main {
     grid-template-columns: 1fr;
     gap: 10px;
