@@ -25,6 +25,7 @@
       <nav aria-label="Project">
         <small id="saved" role="status"></small>
         <button id="stress" aria-expanded="false" aria-controls="lab">Stress test</button>
+        <a class="nav-link" href="./gaps.html">Font gaps</a>
         <button id="help">How to use</button>
         <input hidden type="file" id="file" accept=".json,application/json" />
         <button id="open">Open JSON</button><button id="save">Save JSON ↓</button>
@@ -57,6 +58,7 @@
           <button id="lab-find">Next flag</button>
         </div>
         <small id="lab-review"></small>
+        <a id="lab-gaps" href="./gaps.html" hidden></a>
       </div>
       <div class="lab-screen">
         <div class="split">
@@ -219,7 +221,13 @@
         button to clear it. Revisit marked pages after edits. Export screen saves 2,304 bytes
         only when every cell is in the library. Save JSON includes page decisions.
       </p>
-      <h3>6 · Save a copy</h3>
+      <h3>6 · Font gaps</h3>
+      <p>
+        Open <a href="./gaps.html">Font gaps</a> to see the missing combinations found in Thai
+        words. Filter the list, check a translation, or export the first 32 or 64 forms.
+        The list describes the built-in font. Its JSON is a drawing list, separate from review files.
+      </p>
+      <h3>7 · Save a copy</h3>
       <p>
         Changes stay in this browser. <b>Save JSON</b> includes all notes, decisions and pixel
         edits. On iPad, find the download in Files and move it to iCloud Drive if needed. On another

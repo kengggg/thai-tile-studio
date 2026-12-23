@@ -31,6 +31,17 @@ White pixels use the actual bitmap, including local edits. Tap a white cell to e
 
 **Pass** and **Recheck** are manual page decisions. They travel with the review JSON and stay separate from glyph approvals. **Export screen** writes 2,304 bytes in tile-row order when every cell exists in the font. Synthetic cells never enter the library, review bitmaps or exports.
 
+## Font gaps
+
+Open [Font gaps](https://labs.patipat.org/thai-tile-studio/gaps.html) from the toolbar or follow the consonant link on any **Consonant sweep** screen. The report compares the 1,408 combinations with the built-in font. It does not install simulated forms or change review data.
+
+- The Royal Society list distributed by [PyThaiNLP](https://github.com/PyThaiNLP/pythainlp/tree/ed01f9add34139ed1852f1fa0c19bf4cb8d1762f/pythainlp/corpus) and the [LibThai 0.1.30 word lists](https://github.com/tlwg/libthai/tree/v0.1.30/data) excluding `tdict-spell.txt` contain 42,843 distinct entries in total. Studio's cell splitter finds 476 sweep forms among them. Of those, 121 are present and 355 are missing (340 from the first list and 15 more from LibThai).
+- The other 932 combinations include the shipped form ฮึ้. Absence from the lists does not prove that a spelling is invalid. Full words preserve initial clusters such as กรี๊ด, ปลั๊ก and กว๊าน.
+- Drawing priorities use frequency-weighted occurrences in Thai-only entries of the Thai National Corpus, with the Thai Textbook Corpus and sweep order as tie breakers. The first 64 additions would raise weighted coverage of these 476 forms from 91.52% to 98.55%. This measures individual cells, not full words or translations.
+- Paste a translation to see missing cells inside the queue, elsewhere in the sweep and outside the sweep. Text stays in the browser. Copy or export the filtered list as TXT or JSON. These exports are planning lists and cannot replace or restore a review.
+
+The published site reads only the generated evidence in `public/gap-data.js`. To reproduce it, prepare the pinned inputs listed in [the generator](scripts/build-gap-data.mjs) outside the repository. Run `node scripts/build-gap-data.mjs /path/to/inputs` and `node --test`. Raw dictionaries and frequency lists are not needed at runtime.
+
 ## Local development
 
 No build step. From the repo root:

@@ -25,6 +25,22 @@ describe('static assets', () => {
     assert.match(html, /href="\.\/OFL\.txt"/)
   })
 
+  test('the report is linked from Studio and loads its assets under either Pages prefix', () => {
+    assert.match(read('index.html'), /href="\.\/gaps\.html"/)
+    const report = read('gaps.html')
+    assert.match(report, /href="\.\/"/)
+    assert.match(report, /src="\.\/gaps-view\.js"/)
+    for (const [, ref] of report.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+      if (ref === './' || ref.startsWith('https://')) continue
+      assert.ok(ref.startsWith('./') && read(ref).length > 0, ref)
+    }
+    for (const file of ['gaps.js', 'gaps-view.js', 'gap-data.js']) {
+      for (const [, spec] of read(file).matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)) {
+        assert.ok(spec.startsWith('./') && read(spec).length > 0, spec)
+      }
+    }
+  })
+
   test('HTML/JS do not hard-code 361 forms or a root-absolute lab path', () => {
     const html = read('index.html')
     assert.match(html, /385/)

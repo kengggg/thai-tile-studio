@@ -79,6 +79,12 @@ export function initStress({ jump, persist, download, getEntries }) {
     $('prev').disabled = state.index === 0
     $('next').disabled = state.index === list.length - 1
     $('hint').textContent = page.hint
+    $('gaps').hidden = state.group !== 'sweep'
+    if (state.group === 'sweep') {
+      const base = page.lines[0][0]
+      $('gaps').href = './gaps.html?base=' + encodeURIComponent(base)
+      $('gaps').textContent = 'Font gaps · ' + base + ' →'
+    }
     $('text').textContent = page.lines.join('\n')
     const count = (s) => list.filter((_, i) => decision(i) === s).length
     $('review').textContent = count('pass') + ' passed · ' + count('check') + ' to recheck'

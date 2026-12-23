@@ -24,6 +24,7 @@ body {
     sans-serif;
   padding: 20px 26px;
 }
+.nav-link,
 button,
 input,
 textarea,
@@ -41,10 +42,21 @@ select {
   cursor: pointer;
   white-space: nowrap;
 }
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  white-space: nowrap;
+  min-height: 44px;
+  font-size: 14px;
+}
+.nav-link:hover,
 button:hover {
   border-color: #7c96b6;
   background: #26354b;
 }
+.nav-link:focus-visible,
 button:focus-visible,
 select:focus-visible,
 input:focus-visible,
@@ -601,6 +613,7 @@ body:has(dialog[open]) {
   nav {
     width: 100%;
   }
+  nav .nav-link,
   nav button {
     flex: 1;
     padding: 6px;

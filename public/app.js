@@ -441,7 +441,7 @@ document.addEventListener('keydown', (e) => {
     e.metaKey ||
     e.altKey ||
     e.ctrlKey ||
-    e.target.matches('input,textarea,select')
+    e.target.matches('input,textarea,select,a')
   )
     return
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
