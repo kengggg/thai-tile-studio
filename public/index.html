@@ -7,11 +7,19 @@
     <title>Thai Tile Studio · Bitmap font editor</title>
     <meta
       name="description"
-      content="Draw and review 385 Thai and Latin bitmap forms on an 8 × 16 grid. Built-in font: Thai Pixel Retro. Preview words and save your work locally."
+      content="Draw and review 449 Thai and Latin bitmap forms on an 8 × 16 grid. Built-in font: Thai Pixel Retro. Preview words and save your work locally."
     />
     <link rel="icon" href="./icon.svg" />
-    <link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./app.js"></script>
+    <link rel="stylesheet" href="./style.css?v=449" />
+    <script type="importmap">
+      {
+        "imports": {
+          "./font.js": "./font.js?v=449",
+          "./model.js": "./model.js?v=449"
+        }
+      }
+    </script>
+    <script type="module" src="./app.js?v=449"></script>
   </head>
   <body>
     <header>
@@ -31,7 +39,15 @@
         <button id="open">Open JSON</button><button id="save">Save JSON ↓</button>
       </nav>
     </header>
-    <div class="split summary"><strong id="progress"></strong><span id="counts"></span></div>
+    <div class="split summary">
+      <div class="row" role="group" aria-label="Review set" id="sets">
+        <button id="all-forms" aria-pressed="true">All 449</button>
+        <button id="first64" aria-pressed="false">Review 64</button>
+      </div>
+      <strong id="progress"></strong>
+      <span id="counts"></span>
+      <button id="batch-bin" hidden title="All 64 forms with current edits in frequency order, including unreviewed forms">Export 64 · 2bpp ↓</button>
+    </div>
     <div class="track"><i id="done"></i><i id="flags"></i></div>
     <div hidden role="alert" id="notice"></div>
     <section id="lab" aria-label="Font stress test" hidden>
@@ -156,6 +172,12 @@
         <div class="split">
           <span id="sentence" lang="th"></span><small>Tap a letter to edit</small>
         </div>
+        <div id="compare" hidden>
+          <div><canvas id="base-form" width="8" height="16" aria-label="Base consonant"></canvas><small>Base</small></div>
+          <div><canvas id="draft-form" width="8" height="16" aria-label="Original assembled bitmap"></canvas><small>Original</small></div>
+          <div><canvas id="edit-form" width="8" height="16" aria-label="Current bitmap"></canvas><small>Current</small></div>
+          <span id="draft-position"></span>
+        </div>
         <div class="split group">
           <h2>Related forms</h2>
           <small id="related"></small>
@@ -183,8 +205,12 @@
       </div>
       <h3>1 · Start or resume</h3>
       <p>
-        Start with 385 unreviewed forms, including combined Thai vowels and tone marks. To resume,
-        tap <b>Open JSON</b> and choose your review in Files. This replaces your browser copy. Save
+        Choose <b>Review 64</b> for the new bitmaps in frequency order, or <b>All 449</b>
+        for the whole library. New forms start unreviewed. The three previews show the
+        base consonant, the assembled original and your current edit.
+      </p>
+      <p>
+        To resume, tap <b>Open JSON</b> and choose your review in Files. This replaces your browser copy. Save
         a backup first.
       </p>
       <h3>2 · Check a word</h3>
@@ -235,8 +261,9 @@
         browsing.
       </p>
       <p>
-        <b>Export 2bpp</b> saves just the current form as two 8 × 8 tiles, top first (32 bytes). It
-        cannot restore a review.
+        <b>Export 2bpp</b> saves just the current form as two 8 × 8 tiles, top first (32 bytes).
+        <b>Export 64</b> saves all 64 new forms in their original order with current edits,
+        including unreviewed forms (2,048 bytes). Neither export can restore a review.
       </p>
       <p>
         Built-in font: Thai Pixel Retro, adapted from PS LCD 3310 by Pongsathorn Sraouthai.

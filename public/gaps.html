@@ -7,9 +7,18 @@
     <title>Font gaps · Thai Tile Studio</title>
     <meta name="description" content="ตรวจรูปที่ขาดใน Thai Pixel Retro ตามความถี่คำไทย ลองวางบทแปลและเลือกชุดที่ต้องวาดเพิ่ม" />
     <link rel="icon" href="./icon.svg" />
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?v=449" />
     <link rel="stylesheet" href="./gaps.css" />
-    <script type="module" src="./gaps-view.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "./font.js": "./font.js?v=449",
+          "./model.js": "./model.js?v=449",
+          "./gaps.js": "./gaps.js?v=449"
+        }
+      }
+    </script>
+    <script type="module" src="./gaps-view.js?v=449"></script>
   </head>
   <body>
     <header>
@@ -17,32 +26,35 @@
         <img width="40" height="40" alt="" src="./icon.svg" />
         <div>
           <h1>Thai Tile Studio <span>/</span> Font gaps</h1>
-          <small>Thai Pixel Retro · 8 × 16 px · 385 รูปในฟอนต์</small>
+          <small>Thai Pixel Retro · 8 × 16 px · 449 รูปในฟอนต์</small>
         </div>
       </div>
-      <nav><a class="nav-link" href="./">← กลับไปที่ Studio</a></nav>
+      <nav>
+        <a class="nav-link" href="./">← กลับไปที่ Studio</a>
+        <a class="nav-link" href="./?review=first64"><strong>รีวิว 64 รูปใหม่</strong></a>
+      </nav>
     </header>
     <main>
       <section class="overview">
         <div>
-          <h2>ต้องวาดเพิ่ม <strong id="total">355</strong> รูป</h2>
-          <p>จากตาราง 1,408 รูป พบในรายการคำ 476 รูป มีในฟอนต์แล้ว 121 รูป</p>
+          <h2>ต้องวาดเพิ่ม <strong id="total">291</strong> รูป</h2>
+          <p>จากตาราง 1,408 รูป พบในรายการคำ 476 รูป มีแล้ว 185 รูป รวมชุดใหม่ 64 รูป</p>
         </div>
         <div class="breakdown">
-          <span>ไม้เอก <b>146</b></span><span>ไม้โท <b>125</b></span>
-          <span>ไม้ตรี <b>42</b></span><span>ไม้จัตวา <b>42</b></span>
+          <span>ไม้เอก <b>109</b></span><span>ไม้โท <b>102</b></span>
+          <span>ไม้ตรี <b>40</b></span><span>ไม้จัตวา <b>40</b></span>
         </div>
       </section>
       <section class="plan">
-        <h2>เลือกชุดวาดตามความถี่</h2>
+        <h2>เลือกชุดถัดไปตามความถี่</h2>
         <div class="row" id="plans" role="group" aria-label="เลือกชุดวาด">
           <button data-scope="first32">32 รูป</button>
           <button data-scope="first64">64 รูป</button>
           <button data-scope="first128">128 รูป</button>
-          <button data-scope="missing">ครบ 355</button>
+          <button data-scope="missing">ครบ 291</button>
         </div>
         <div id="estimate" role="status"></div>
-        <p class="muted">วัดตามจำนวนครั้งที่พบเฉพาะ 476 รูปใน TNC เทียบกับฟอนต์เดิม 91.52% พื้นที่คิดแบบ SNES 2bpp ก่อนบีบอัดและตัดไทล์ซ้ำ</p>
+        <p class="muted">วัดตามจำนวนครั้งที่พบเฉพาะ 476 รูปใน TNC ปัจจุบันครอบคลุม <span id="baseline">98.55%</span> พื้นที่คิดแบบ SNES 2bpp ก่อนบีบอัดและตัดไทล์ซ้ำ</p>
       </section>
       <section class="checker">
         <div class="split">
@@ -51,7 +63,7 @@
         </div>
         <textarea id="sample" rows="2" placeholder="ลองวางข้อความ เช่น ปลั๊กไฟ ซื้อเสื้อ เงินรางวัล" spellcheck="false" autocomplete="off"></textarea>
         <div id="result" aria-live="polite"></div>
-        <small>เทียบกับ 385 รูปเดิมเท่านั้น ข้อความอยู่ในหน้านี้และไม่ถูกส่งไปที่เซิร์ฟเวอร์</small>
+        <small>ตรวจจากทั้ง 449 รูป รวมชุดใหม่โดยไม่อิงผลรีวิว ข้อความอยู่ในเบราว์เซอร์นี้เท่านั้น</small>
       </section>
       <section class="report">
         <div class="split toolbar">
@@ -65,13 +77,14 @@
         <form id="filter" role="search">
           <label>รายการ
             <select id="scope">
-              <option value="missing">ขาดทั้งหมด · 355</option>
-              <option value="first32">32 รูปแรก</option>
-              <option value="first64">64 รูปแรก</option>
-              <option value="first128">128 รูปแรก</option>
-              <option value="orst">ขาดในชุดราชบัณฑิตฯ · 340</option>
+              <option value="missing">ขาดทั้งหมด · 291</option>
+              <option value="first64drafts">ชุดใหม่ที่เพิ่มแล้ว · 64</option>
+              <option value="first32">32 รูปถัดไป</option>
+              <option value="first64">64 รูปถัดไป</option>
+              <option value="first128">128 รูปถัดไป</option>
+              <option value="orst">ขาดในชุดราชบัณฑิตฯ · 276</option>
               <option value="supp">ขาดเฉพาะชุดเสริม · 15</option>
-              <option value="have">พบในคำและมีแล้ว · 121</option>
+              <option value="have">พบในคำและมีแล้ว · 185</option>
               <option value="unseen">ไม่พบในสองชุดคำ · 932</option>
               <option value="all">ทุกชุดทดสอบ · 1,408</option>
             </select>
@@ -92,7 +105,7 @@
             </select>
           </label>
           <label>ค้นรูป คำตัวอย่าง หรือ Unicode
-            <input id="query" type="search" placeholder="เช่น ญ่ หรือ ใหญ่" autocomplete="off" />
+            <input id="query" type="search" placeholder="เช่น ญ้ หรือ หญ้า" autocomplete="off" />
           </label>
           <button type="button" id="reset-filters">ล้างตัวกรอง</button>
         </form>
@@ -109,15 +122,15 @@
           </table>
           <p hidden id="none">ไม่พบรูปที่ตรงกับตัวกรอง ลองเปลี่ยนรายการหรือพยัญชนะ</p>
         </div>
-        <small>แสดงรูปด้วยฟอนต์ของอุปกรณ์ ไฟล์ TXT และ JSON เก็บเฉพาะรายการที่กรองไว้ ไม่ใช่ไฟล์รีวิวหรือบิตแมป</small>
+        <small>ตารางใช้ฟอนต์ของอุปกรณ์ เปิด “รีวิว 64 รูปใหม่” เพื่อดูบิตแมปจริง ไฟล์ TXT และ JSON ในหน้านี้เก็บเฉพาะรายการที่กรองไว้</small>
       </section>
       <details>
         <summary>วิธีคัดรูปและแหล่งข้อมูล</summary>
         <p>ตาราง Consonant sweep ใช้พยัญชนะ 44 ตัว × 8 ทางเลือก (ไม่มีสระซ้อน หรือ ◌ั ◌ิ ◌ี ◌ึ ◌ื ◌ุ ◌ู) × 4 รูปวรรณยุกต์ ตรวจจากคำเต็มเพื่อเก็บคำควบกล้ำ เช่น กรี๊ด ปลั๊ก และกว๊าน</p>
-        <p>รวมคำจากรายการราชบัณฑิตฯ ผ่าน <a href="https://github.com/PyThaiNLP/pythainlp/tree/ed01f9add34139ed1852f1fa0c19bf4cb8d1762f/pythainlp/corpus">PyThaiNLP</a> 38,160 รายการ และ <a href="https://github.com/tlwg/libthai/tree/v0.1.30/data">LibThai 0.1.30</a> 25,215 รายการ โดยตัด tdict-spell.txt ออก เหลือ 42,843 รายการหลังตัดคำซ้ำ ชุดราชบัณฑิตฯ ขาด 340 รูป ชุดเสริมขาดอีก 15 รูป ถ้าพบทั้งสองชุดจะแสดงตัวอย่างจากชุดราชบัณฑิตฯ</p>
-        <p>ฟอนต์มี 122 รูปในตาราง แต่ ฮึ้ เป็นรูปเดียวที่ไม่พบในสองรายการคำ จึงนับว่ามีแล้ว 121 รูปตามเกณฑ์นี้ ส่วน 932 รูปที่ไม่พบในรายการคำอาจใช้ในชื่อเฉพาะ คำเลียนเสียง หรือคำอื่น ๆ ได้</p>
+        <p>รวมคำจากรายการราชบัณฑิตฯ ผ่าน <a href="https://github.com/PyThaiNLP/pythainlp/tree/ed01f9add34139ed1852f1fa0c19bf4cb8d1762f/pythainlp/corpus">PyThaiNLP</a> 38,160 รายการ และ <a href="https://github.com/tlwg/libthai/tree/v0.1.30/data">LibThai 0.1.30</a> 25,215 รายการ โดยตัด tdict-spell.txt ออก เหลือ 42,843 รายการหลังตัดคำซ้ำ ชุดราชบัณฑิตฯ ขาด 276 รูป ชุดเสริมขาดอีก 15 รูป ถ้าพบทั้งสองชุดจะแสดงตัวอย่างจากชุดราชบัณฑิตฯ</p>
+        <p>ฟอนต์มี 186 รูปในตาราง แต่ ฮึ้ เป็นรูปเดียวที่ไม่พบในสองรายการคำ จึงนับว่ามีแล้ว 185 รูปตามเกณฑ์นี้ ส่วน 932 รูปที่ไม่พบในรายการคำอาจใช้ในชื่อเฉพาะ คำเลียนเสียง หรือคำอื่น ๆ ได้</p>
         <p>เรียงตามความถี่ของรูปในคำที่เขียนด้วยอักษรไทยจาก Thai National Corpus (TNC) ถ้าเท่ากันจะใช้ความถี่จาก Thai Textbook Corpus แล้วตามลำดับตาราง ฐานคำนวณรวม 11,853,868 ครั้ง ตัวเลขนี้ไม่บอกสัดส่วนบทแปลที่แสดงได้ครบทั้งคำ</p>
-        <p>การตรวจบทแปลแยกช่องตาม Studio เช่น น้ำ แยกเป็น นํ้ และ า รูปที่ไม่มีวรรณยุกต์ เช่น งิ ใน เงิน อยู่นอกตารางและอาจยังขาดแม้วาดครบ 355 รูปแล้ว</p>
+        <p>การตรวจบทแปลแยกช่องตาม Studio เช่น น้ำ แยกเป็น นํ้ และ า รูปที่ไม่มีวรรณยุกต์ เช่น งิ ใน เงิน อยู่นอกตารางและอาจยังขาดแม้วาดครบ 291 รูปแล้ว</p>
       </details>
     </main>
     <noscript>เปิด JavaScript เพื่อค้นหารูป ตรวจบทแปล และส่งออกรายการ</noscript>

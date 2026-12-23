@@ -7,6 +7,8 @@ const bases = new Set(rows.map((row) => row.glyph[0]))
 const plans = document.querySelectorAll('#plans button')
 let visible = []
 
+$('baseline').textContent = coverage(0).toFixed(2) + '%'
+
 for (const base of bases) {
   const option = document.createElement('option')
   option.value = option.textContent = base
@@ -32,11 +34,16 @@ function showPlan() {
     'ทั้งชุด ' + n + ' รูป · ' + n * 2 + ' ไทล์ · ' + format(n * 32) + ' ไบต์ · ครอบคลุม ' + pct + '%'
 }
 
+function rowLabel(row) {
+  if (row.draftOrder) return 'ชุดใหม่ ' + row.draftOrder
+  return row.rank ?? (row.inFont ? 'มีแล้ว' : '–')
+}
+
 function makeRow(row) {
   const tr = document.createElement('tr')
   const source = row.orst ? 'ราชบัณฑิตฯ' : row.libthai ? 'LibThai' : 'ไม่พบในชุดคำ'
   const values = [
-    row.rank ?? (row.inFont ? 'มีแล้ว' : '–'),
+    rowLabel(row),
     row.glyph,
     row.examples.join(' · ') || '–',
     source,
@@ -87,7 +94,7 @@ function checkText() {
   const lines = Object.entries(inspectText(text))
     .filter(([, keys]) => keys.length)
     .map(([group, keys]) => textLabels[group] + ' (' + keys.length + ')  ' + keys.join(' '))
-  $('result').textContent = text.trim() ? lines.join('\n') || 'ฟอนต์เดิมมีครบทุกช่องในข้อความนี้' : ''
+  $('result').textContent = text.trim() ? lines.join('\n') || 'ฟอนต์มีครบทุกช่องในข้อความนี้' : ''
 }
 $('sample').oninput = checkText
 $('clear-text').onclick = () => {
@@ -125,8 +132,7 @@ $('txt').onclick = () => {
   }
   lines.push('', 'ลำดับวาด\tรูป\tตัวอย่างคำ\tUnicode')
   for (const row of visible) {
-    const status = row.inFont ? 'มีแล้ว' : 'ไม่พบในชุดคำ'
-    lines.push([row.rank ?? status, row.glyph, row.examples.join(' · '), codes(row.glyph)].join('\t'))
+    lines.push([rowLabel(row), row.glyph, row.examples.join(' · '), codes(row.glyph)].join('\t'))
   }
   save('txt', 'text/plain;charset=utf-8', lines.join('\n') + '\n')
 }
@@ -137,13 +143,14 @@ $('json').onclick = () => {
     codepoints: codes(row.glyph),
     in_font: row.inFont,
     priority: row.rank,
+    first64_order: row.draftOrder,
     orst: row.orst > 0,
     libthai: row.libthai > 0,
     examples: row.examples,
     tnc_count: row.tnc,
     ttc_count: row.ttc,
   }))
-  const data = { font: 'Thai Pixel Retro', version: '0b10c95', count: items.length, items }
+  const data = { font: 'Thai Pixel Retro', version: '0b10c95+first64', count: items.length, items }
   save('json', 'application/json', JSON.stringify(data, null, 2))
 }
 

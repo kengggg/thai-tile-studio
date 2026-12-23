@@ -1,4 +1,5 @@
 import { initStress } from './stress-view.js'
+import { draftKeys } from './drafts.js'
 import { font } from './font.js'
 import {
   keys,
@@ -11,11 +12,13 @@ import {
   decode,
   bitmap,
   tileBytes,
+  batchBytes,
 } from './model.js'
 
 const $ = (id) => document.getElementById(id)
 const visibleName = (k) => (k === ' ' ? 'Space' : k)
-let current = '',
+let first64 = false,
+  current = '',
   entries = {},
   queue = [],
   contextIndex = 0,
@@ -26,6 +29,7 @@ let contextCells = [],
   undoStack = []
 const pad = $('pad'),
   buttons = new Map()
+const collection = () => (first64 ? draftKeys : keys)
 const entry = (k) => entries[k] || {}
 const pixels = (k) => bitmap(entries, k)
 const status = (k) => entry(k).status || 'open'
@@ -34,7 +38,7 @@ function warn(msg) {
   $('notice').hidden = !msg
 }
 const lab = initStress({ jump, persist, download, getEntries: () => entries })
-const snapshot = () => ({ ...encode(entries, current), stress: lab.state() })
+const snapshot = () => ({ ...encode(entries, current, first64), stress: lab.state() })
 let canWrite = true
 function persist() {
   try {
@@ -49,6 +53,7 @@ function persist() {
 }
 function restore(data) {
   entries = data.entries
+  first64 = data.first64
   lab.restore(data.stress)
   current = data.current
   undoStack = []
@@ -91,21 +96,23 @@ $('file').onchange = async (e) => {
       return
     canWrite = true
     restore(next)
-    clearFilters('open')
+    showSet(first64, current)
     warn('')
   } catch {
     warn('Cannot open that file. Choose a Thai Tile Studio review JSON. Your work is unchanged.')
   }
 }
+$('batch-bin').onclick = () =>
+  download('thai-pixel-retro-first64.2bpp', batchBytes(entries), 'application/octet-stream')
 $('bin').onclick = () =>
   download(
     'glyph-' + [...current].map((k) => k.codePointAt(0).toString(16)).join('-') + '.2bpp',
     tileBytes(pixels(current)),
     'application/octet-stream',
   )
-function glyph(ctx, k, x = 0, y = 0, size = 1, color = '#eff6ff') {
+function glyph(ctx, k, x = 0, y = 0, size = 1, color = '#eff6ff', source = pixels(k)) {
   ctx.fillStyle = color
-  pixels(k).forEach((row, j) => {
+  source.forEach((row, j) => {
     for (let i = 0; i < 8; i++)
       if (row & (128 >> i)) ctx.fillRect(x + i * size, y + j * size, size, size)
   })
@@ -183,8 +190,24 @@ function examplesView() {
     }
   }
 }
+function compareDraft() {
+  const i = draftKeys.indexOf(current)
+  $('compare').hidden = i < 0
+  if (i < 0) return
+  $('draft-position').textContent = 'New · ' + (i + 1) + ' / ' + draftKeys.length
+  for (const [id, rows] of [
+    ['base-form', font[current[0]]],
+    ['draft-form', font[current]],
+    ['edit-form', pixels(current)],
+  ]) {
+    const ctx = $(id).getContext('2d')
+    ctx.clearRect(0, 0, 8, 16)
+    glyph(ctx, current, 0, 0, 1, id === 'edit-form' ? '#78e3c2' : '#eff6ff', rows)
+  }
+}
 function paintView() {
   drawPad()
+  compareDraft()
   updateTile(current)
   examplesView()
   lab.render()
@@ -228,10 +251,15 @@ function detail() {
   paintView()
 }
 function progress() {
-  const done = keys.filter((k) => status(k) === 'approved').length,
-    flags = keys.filter((k) => status(k) === 'revise').length
-  const left = keys.length - done - flags,
-    total = keys.length
+  $('first64').setAttribute('aria-pressed', String(first64))
+  $('all-forms').setAttribute('aria-pressed', String(!first64))
+  $('batch-bin').hidden = !first64
+  $('kind').hidden = first64
+  const scope = collection()
+  const done = scope.filter((k) => status(k) === 'approved').length,
+    flags = scope.filter((k) => status(k) === 'revise').length
+  const total = scope.length,
+    left = total - done - flags
   $('progress').textContent = done + flags + ' / ' + total + ' reviewed'
   $('counts').textContent = done + ' approved · ' + flags + ' need work · ' + left + ' left'
   $('done').style.width = (done * 100) / total + '%'
@@ -266,7 +294,8 @@ function choose(k) {
   persist()
 }
 function jump(k) {
-  if (!examples.has(k)) return
+  if (!examples.has(k) || stroke) return
+  if (first64 && !draftKeys.includes(k)) return showSet(false, k, 'all')
   if (buttons.has(k)) choose(k)
   else {
     current = k
@@ -291,7 +320,7 @@ function refresh(prefer = current) {
   const old = current,
     scroll = $('list').scrollTop,
     x = $('list').scrollLeft
-  queue = keys.filter(matches)
+  queue = collection().filter(matches)
   current = queue.includes(prefer) ? prefer : queue[0] || ''
   if (current !== old) undoStack = []
   contextIndex = 0
@@ -306,11 +335,31 @@ function refresh(prefer = current) {
   align()
   persist()
 }
-function clearFilters(filter = 'all') {
+function showSet(batch, prefer, filter = batch ? 'all' : 'open') {
+  if (stroke) return
+  first64 = batch
+  if (batch && !draftKeys.includes(prefer)) {
+    prefer =
+      draftKeys.find((k) => status(k) === 'open') ||
+      draftKeys.find((k) => status(k) === 'revise') ||
+      draftKeys[0]
+  }
+  clearFilters(filter, prefer)
+  const url = new URL(window.location.href)
+  if (url.protocol === 'https:' || url.protocol === 'http:') {
+    if (batch) url.searchParams.set('review', 'first64')
+    else url.searchParams.delete('review')
+    if (url.href !== window.location.href) window.history.replaceState(null, '', url)
+  }
+}
+$('first64').onclick = () => showSet(true, first64 ? current : '')
+$('all-forms').onclick = () => showSet(false, current, 'all')
+
+function clearFilters(filter = 'all', prefer = current) {
   $('search').value = ''
   $('kind').value = 'all'
   $('status').value = filter
-  refresh()
+  refresh(prefer)
 }
 $('clear').onclick = () => clearFilters()
 for (const id of ['search', 'kind', 'status']) $(id).oninput = () => refresh()
@@ -331,9 +380,13 @@ function mark(value) {
   if (stroke || !examples.has(current)) return
   const i = queue.indexOf(current)
   entries[current] = { ...entry(current), status: value }
-  const next =
-    value === 'open' ? current : queue[i + 1] || queue.find((k) => status(k) === 'open') || current
-  refresh(matches(next) ? next : queue.find((k) => matches(k)))
+  const remaining = queue.slice(i + 1).concat(queue.slice(0, i))
+  let next = current
+  if (value !== 'open') {
+    const pending = remaining.find((k) => status(k) === 'open')
+    next = first64 && $('status').value === 'all' ? pending || current : queue[i + 1] || pending || current
+  }
+  refresh(matches(next) ? next : remaining.find(matches))
 }
 $('approve').onclick = () => mark('approved')
 $('flag').onclick = () => mark('revise')
@@ -460,4 +513,5 @@ document.addEventListener('keydown', (e) => {
     mark('revise')
   }
 })
-clearFilters('open')
+const directReview = new URLSearchParams(window.location.search).get('review') === 'first64'
+showSet(directReview || first64, directReview && !first64 ? '' : current)

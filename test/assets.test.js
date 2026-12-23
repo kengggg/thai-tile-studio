@@ -19,8 +19,8 @@ describe('static assets', () => {
       assert.doesNotMatch(href, /^https?:/)
       assert.doesNotMatch(href, /^\//)
     }
-    assert.match(html, /src="\.\/app\.js"/)
-    assert.match(html, /href="\.\/style\.css"/)
+    assert.match(html, /src="\.\/app\.js(?:\?v=\d+)?"/)
+    assert.match(html, /href="\.\/style\.css(?:\?v=\d+)?"/)
     assert.match(html, /href="\.\/icon\.svg"/)
     assert.match(html, /href="\.\/OFL\.txt"/)
   })
@@ -29,9 +29,10 @@ describe('static assets', () => {
     assert.match(read('index.html'), /href="\.\/gaps\.html"/)
     const report = read('gaps.html')
     assert.match(report, /href="\.\/"/)
-    assert.match(report, /src="\.\/gaps-view\.js"/)
+    assert.match(report, /href="\.\/\?review=first64"/)
+    assert.match(report, /src="\.\/gaps-view\.js(?:\?v=\d+)?"/)
     for (const [, ref] of report.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
-      if (ref === './' || ref.startsWith('https://')) continue
+      if (ref === './' || ref === './?review=first64' || ref.startsWith('https://')) continue
       assert.ok(ref.startsWith('./') && read(ref).length > 0, ref)
     }
     for (const file of ['gaps.js', 'gaps-view.js', 'gap-data.js']) {
@@ -43,7 +44,7 @@ describe('static assets', () => {
 
   test('HTML/JS do not hard-code 361 forms or a root-absolute lab path', () => {
     const html = read('index.html')
-    assert.match(html, /385/)
+    assert.match(html, /449/)
     assert.doesNotMatch(html, /\b361\b/)
     assert.match(html, /Thai Pixel Retro/)
     const jsFiles = ['app.js', 'model.js', 'samples.js', 'font.js', 'checks.js', 'stress.js', 'stress-view.js']
@@ -81,6 +82,9 @@ describe('static assets', () => {
       'stress-view.js',
       'model.js',
       'font.js',
+      'base-font.js',
+      'drafts.js',
+      'draft-samples.js',
       'samples.js',
       'style.css',
       'icon.svg',

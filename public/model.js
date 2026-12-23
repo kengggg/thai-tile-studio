@@ -1,4 +1,6 @@
 import { font } from './font.js'
+import { draftSamples } from './draft-samples.js'
+import { draftKeys } from './drafts.js'
 import { samples } from './samples.js'
 
 export const isThai = (k) => /[ก-๛]/u.test(k[0])
@@ -7,6 +9,10 @@ export const keys = Object.keys(font).sort(
 )
 export const split = (s) => s.replace(/([่้๊๋]?)ำ/gu, 'ํ$1า').match(/[^ัิ-ฺ็-๎][ัิ-ฺ็-๎]*/gu) || []
 export const examples = new Map(keys.map((k) => [k, []]))
+// Keep each new form's three previews first, even when another example contains it.
+for (const k of draftKeys) {
+  for (const text of draftSamples[k]) examples.get(k).push({ text, cells: split(text) })
+}
 for (const text of [
   ...samples,
   'ง ง่ ง์',
@@ -23,7 +29,9 @@ for (const text of [
 ]) {
   const cells = split(text)
   if (cells.length > 18 || cells.some((k) => !examples.has(k))) continue
-  for (const k of new Set(cells)) examples.get(k).push({ text, cells })
+  for (const k of new Set(cells)) {
+    if (!Object.hasOwn(draftSamples, k)) examples.get(k).push({ text, cells })
+  }
 }
 for (const k of keys) {
   if (!examples.get(k).length) examples.get(k).push({ text: k, cells: [k] })
@@ -63,9 +71,14 @@ export function decode(obj) {
     entries[k] = { ...entries[k], status: r.status, note: r.note }
   }
   if (!Object.keys(entries).length && !obj.schema) throw Error('Empty review')
-  return { entries, current: examples.has(obj.current) ? obj.current : '', stress: obj.stress }
+  return {
+    entries,
+    current: examples.has(obj.current) ? obj.current : '',
+    stress: obj.stress,
+    first64: obj.reviewSet === 'first64',
+  }
 }
-export function encode(entries, current) {
+export function encode(entries, current, first64 = false) {
   const review = {},
     E = {}
   for (const [k, r] of Object.entries(entries)) {
@@ -74,6 +87,7 @@ export function encode(entries, current) {
   }
   return {
     schema: storageKey,
+    ...(first64 ? { reviewSet: 'first64' } : {}),
     mode: 'E',
     spacing: 'fixed',
     styleE: 'lcd',
@@ -84,3 +98,11 @@ export function encode(entries, current) {
 }
 export const bitmap = (entries, k) => entries[k]?.rows || font[k]
 export const tileBytes = (rows) => Uint8Array.from(rows.flatMap((b) => [b, b]))
+
+// Fixed frequency order, regardless of the visible review filter. Each form is
+// its upper tile followed by its lower tile. Keep local edits isolated per key.
+export function batchBytes(entries) {
+  const out = new Uint8Array(draftKeys.length * 32)
+  draftKeys.forEach((k, i) => out.set(tileBytes(bitmap(entries, k)), i * 32))
+  return out
+}

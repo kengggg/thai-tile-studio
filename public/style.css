@@ -729,3 +729,63 @@ body:has(dialog[open]) {
   #lab .lab-source { display: flex; }
   #lab-hint { flex: auto; }
 }
+
+/* Frequency-ranked review batch. */
+#sets {
+  gap: 4px;
+}
+#sets button[aria-pressed='true'] {
+  color: var(--mint);
+  background: #183937;
+  border-color: #448876;
+}
+#sets button,
+#batch-bin {
+  min-height: 38px;
+}
+#counts {
+  margin-left: auto;
+}
+#batch-bin {
+  color: var(--mint);
+}
+.filters:has(#kind[hidden]) #status {
+  grid-column: 1/-1;
+}
+#compare {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-top: 10px;
+  border-radius: 9px;
+  background: #0c1119;
+}
+#compare div {
+  text-align: center;
+}
+#compare canvas {
+  width: 24px;
+  height: 48px;
+  margin: 0 auto 3px;
+}
+#draft-position {
+  font-size: 13px;
+  color: var(--mint);
+}
+@media (max-width: 940px) and (min-width: 651px) {
+  .filters:has(#kind[hidden]) #status {
+    grid-column: 2/-1;
+  }
+}
+@media (max-width: 650px) {
+  #counts {
+    margin-left: 0;
+  }
+  #batch-bin,
+  #sets button {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+}

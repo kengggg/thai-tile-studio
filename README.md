@@ -11,18 +11,27 @@ Asset URLs are relative (`./…`), so the same `public/` files work under both `
 
 ## Built-in font
 
-**Thai Pixel Retro** — 385 fixed 8×16 forms:
+**Thai Pixel Retro** contains 449 fixed 8×16 forms.
 
 - 361 forms from the original subset, with 112 refinements (including `ค/ต`, `ข/ช/ซ`, `ผ/ฝ/พ/ฟ`, `ศ/ส`, `ญ/ฐ`, optical shifts for `เ โ ใ ไ า ํ`, and 8 ROM tone-stem fixes)
-- 24 added glyphs: `ฃ ฅ ฆ ฌ ฎ ฏ ฑ ฒ ฤ ฦ ฬ ฯ ๐–๙ ฿ 6`
+- 24 added glyphs including `ฃ ฅ ฆ ฌ ฎ ฏ ฑ ฒ ฤ ฦ ฬ ฯ ๐–๙ ฿ 6`
+- 64 new, individually editable combinations assembled from the 385 original forms
 
 Adapted from **PS LCD 3310** by Pongsathorn Sraouthai. Licensed under the [SIL Open Font License 1.1](public/OFL.txt). This derivative does not use the reserved font name “PS LCD 3310”.
+
+## Review the first 64
+
+Open [Review 64](https://labs.patipat.org/thai-tile-studio/?review=first64) for the first batch in its original frequency order, from ซึ่ to ก๋. Each form starts unreviewed with three word or dialogue previews. Compare the M1 base, the assembled original and the current bitmap. Draw directly on the grid. **Restore** resets only the selected form. **Approve & next** or **Needs work** advances to the next unreviewed item. Use the status filter to revisit flags and **All 449** to return to the full library.
+
+**Save JSON** stores the active review set, position, edits, notes, status and stress results. Existing M1 reviews remain valid. **Export 64** writes 2,048 bytes in frequency order with current edits, even with filters active. Every form occupies 32 bytes, upper tile then lower tile. The export includes unapproved work. For a zero-based offset, multiply the displayed rank minus one by 32.
+
+Run `node scripts/build-drafts.mjs` to regenerate [the 64 bitmaps](public/drafts.js) from [the original font](public/base-font.js). The generator copies donor masks into the top and bottom zones, preserves consonant pixels, checks for clipped or overlapping pixels and rejects duplicate forms. For tall stems it borrows the shorter last vowel row from สี. The generator never reads local edits.
 
 ## Stress test
 
 Choose **Stress test** in the project bar to open an 18-column, four-row screen above the editor. The enlarged canvas has an optional tile grid. The 1× canvas shows the 144×64 pixel screen.
 
-- **Thai Pixel Retro** contains three screens made entirely from the 385 built-in forms.
+- **Thai Pixel Retro** contains three screens made entirely from the original 385 forms.
 - **Stress cases** contains 32 pages covering descenders, stacked marks, both sara am encodings, line boundaries and dialogue.
 - **Consonant sweep** covers 44 bases × 8 vowel choices × 4 tone marks (1,408 combinations). Some combinations exist only for testing.
 - **Pangrams** contains two short coverage checks.
@@ -35,9 +44,9 @@ White pixels use the actual bitmap, including local edits. Tap a white cell to e
 
 Open [Font gaps](https://labs.patipat.org/thai-tile-studio/gaps.html) from the toolbar or follow the consonant link on any **Consonant sweep** screen. The report compares the 1,408 combinations with the built-in font. It does not install simulated forms or change review data.
 
-- The Royal Society list distributed by [PyThaiNLP](https://github.com/PyThaiNLP/pythainlp/tree/ed01f9add34139ed1852f1fa0c19bf4cb8d1762f/pythainlp/corpus) and the [LibThai 0.1.30 word lists](https://github.com/tlwg/libthai/tree/v0.1.30/data) excluding `tdict-spell.txt` contain 42,843 distinct entries in total. Studio's cell splitter finds 476 sweep forms among them. Of those, 121 are present and 355 are missing (340 from the first list and 15 more from LibThai).
+- The Royal Society list distributed by [PyThaiNLP](https://github.com/PyThaiNLP/pythainlp/tree/ed01f9add34139ed1852f1fa0c19bf4cb8d1762f/pythainlp/corpus) and the [LibThai 0.1.30 word lists](https://github.com/tlwg/libthai/tree/v0.1.30/data) excluding `tdict-spell.txt` contain 42,843 distinct entries in total. Studio's cell splitter finds 476 sweep forms among them. Of those, 185 are present and 291 are missing (276 from the first list and 15 more from LibThai).
 - The other 932 combinations include the shipped form ฮึ้. Absence from the lists does not prove that a spelling is invalid. Full words preserve initial clusters such as กรี๊ด, ปลั๊ก and กว๊าน.
-- Drawing priorities use frequency-weighted occurrences in Thai-only entries of the Thai National Corpus, with the Thai Textbook Corpus and sweep order as tie breakers. The first 64 additions would raise weighted coverage of these 476 forms from 91.52% to 98.55%. This measures individual cells, not full words or translations.
+- Drawing priorities use frequency-weighted occurrences in Thai-only entries of the Thai National Corpus, with the Thai Textbook Corpus and sweep order as tie breakers. The first 64 additions raise weighted coverage of these 476 forms from 91.52% to 98.55%. This measures individual cells, not full words or translations.
 - Paste a translation to see missing cells inside the queue, elsewhere in the sweep and outside the sweep. Text stays in the browser. Copy or export the filtered list as TXT or JSON. These exports are planning lists and cannot replace or restore a review.
 
 The published site reads only the generated evidence in `public/gap-data.js`. To reproduce it, prepare the pinned inputs listed in [the generator](scripts/build-gap-data.mjs) outside the repository. Run `node scripts/build-gap-data.mjs /path/to/inputs` and `node --test`. Raw dictionaries and frequency lists are not needed at runtime.
@@ -62,7 +71,7 @@ Zero extra dependencies (Node built-in test runner):
 node --test
 ```
 
-or `npm test`. Checks font integrity (385 unique 16-byte forms matching the M1 review and bonus fixtures), JSON import/export, 2bpp encoding, and relative asset paths.
+or `npm test`. Checks font integrity (449 unique forms, M1 and bonus fixtures, new bitmap composition, weighted coverage), JSON import/export, 2bpp encoding, and relative asset paths.
 
 ## Deploy
 

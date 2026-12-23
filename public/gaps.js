@@ -1,7 +1,11 @@
+import { draftKeys } from './drafts.js'
 import { gapData } from './gap-data.js'
 import { font } from './font.js'
 import { split } from './model.js'
 import { suites } from './stress.js'
+
+// The original batch keeps its published order even when the remaining queue changes.
+const batchOrder = new Map(draftKeys.map((glyph, i) => [glyph, i + 1]))
 
 // The sweep fixes both the order and the universe of forms. Only the evidence
 // is precomputed. Membership and drawing priorities follow the shipped font.
@@ -10,7 +14,8 @@ export const rows = suites.sweep
   .map((glyph) => {
     const [orst, libthai, tnc, ttc, ...examples] = gapData[glyph] ?? [0, 0, 0, 0]
     const inFont = Object.hasOwn(font, glyph)
-    return { glyph, inFont, orst, libthai, tnc, ttc, examples, rank: null }
+    const draftOrder = batchOrder.get(glyph) ?? null
+    return { glyph, inFont, orst, libthai, tnc, ttc, examples, draftOrder, rank: null }
   })
 
 const byKey = new Map(rows.map((row) => [row.glyph, row]))
@@ -27,6 +32,7 @@ export function coverage(n) {
 }
 
 const scopes = {
+  first64drafts: (r) => r.inFont && r.draftOrder !== null,
   missing: (r) => !!r.rank,
   first32: (r) => r.rank && r.rank <= 32,
   first64: (r) => r.rank && r.rank <= 64,
@@ -54,7 +60,10 @@ export function selectRows({ scope = 'missing', base = '', tone = '', query = ''
         codes(r.glyph).includes(term.toUpperCase())),
   )
   if (sort === 'freq') selected.sort(frequency)
-  if (sort === 'rank') selected.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity))
+  if (sort === 'rank') {
+    const field = scope === 'first64drafts' ? 'draftOrder' : 'rank'
+    selected.sort((a, b) => (a[field] ?? Infinity) - (b[field] ?? Infinity))
+  }
   return selected
 }
 
